@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>내 문제 넣는 법 · 퀴즈슬래시</title>
+<meta name="description" content="퀴즈슬래시에 내 문제를 넣는 방법. AI에게 부탁하거나, 메모장으로 직접 만들거나.">
+<link rel="stylesheet" href="css/style.css">
+<link rel="stylesheet" href="css/guide.css">
+</head>
+<body class="guide">
+<main>
+  <p><a href="./">← 게임으로</a></p>
+  <h1>내 문제 넣는 법</h1>
+  <p class="lead">문제 파일을 하나 만들어 게임에 올리면 끝이에요. 회원가입도, 돈도 들지 않아요.</p>
+
+  <h2>1. 문제 파일 만들기</h2>
+  <p>셋 중 편한 방법 하나만 고르세요.</p>
+
+  <section>
+    <h3>쓰던 AI 챗봇에게 부탁하기</h3>
+    <p>아래 글을 복사해서 붙여넣고, 첫 줄만 원하는 내용으로 바꾸세요.</p>
+    <textarea id="prompt" rows="13" readonly>초등학교 4학년 수준 연산 문제를 20개 만들어 줘.
+
+"퀴즈슬래시"라는 게임에 넣을 거야. 둘 중 정답 하나를 고르는 문제이고, 설명 없이 아래 모양의 JSON만 답해 줘.
+
+{ "title": "제목", "seconds": 6, "questions": [
+  { "q": "문제", "answer": "정답", "wrong": "오답", "tip": "틀렸을 때 보여줄 한 줄" } ] }
+
+지켜 줘:
+- 문제는 40자, 정답과 오답은 각각 12자, tip은 40자 안으로.
+- 몇 초 안에 풀 수 있게 짧게.
+- 오답은 진짜 헷갈리는 것으로, 정답과 비슷한 길이로.
+- O/X 문제라면 answer와 wrong에 "O"와 "X"를 넣어 줘.
+- 답이 맞는지 하나씩 다시 확인해 줘.</textarea>
+    <button id="copy" class="go">복사하기</button>
+    <p class="note">받은 답은 파일로 저장하지 않아도 돼요. 통째로 복사해서 게임의 붙여넣기 칸에 넣으세요. AI도 틀릴 수 있으니 답은 한 번 훑어보세요.</p>
+  </section>
+
+  <section>
+    <h3>에이전트 스킬 쓰기</h3>
+    <p>Claude Code처럼 스킬을 쓰는 AI 에이전트가 있다면 이쪽이 가장 편해요. 초등 연산은 컴퓨터가 직접 계산해서 답이 틀리지 않아요.</p>
+    <ol>
+      <li><a href="downloads/quizslash-skill.zip" download>스킬 내려받기 (zip)</a></li>
+      <li>압축을 풀고, 나온 <code>quizslash</code> 폴더를 스킬 폴더에 넣으세요. Claude Code라면 <code>~/.claude/skills/</code> 예요.</li>
+      <li>"초등학교 4학년 수준 연산 문제 만들어줘"라고 말하세요.</li>
+      <li>만들어 준 파일을 게임에 올리세요. 함께 주는 링크를 열어도 돼요.</li>
+    </ol>
+  </section>
+
+  <section>
+    <h3>직접 쓰기</h3>
+    <p>메모장에 아래처럼 쓰고 <code>내문제.json</code>으로 저장하세요. <a href="quizzes/ox-space.json" download>예시 파일 내려받기</a></p>
+<pre>{
+  "title": "우리 반 역사 퀴즈",
+  "questions": [
+    { "q": "거북선을 이끈 장군은?", "answer": "이순신", "wrong": "강감찬" },
+    { "q": "한글을 만든 왕은?", "answer": "세종", "wrong": "태조", "tip": "1443년에 만들었어요" }
+  ]
+}</pre>
+    <div class="scroll"><table>
+      <tr><th>이름</th><th>뜻</th><th>길이</th></tr>
+      <tr><td><code>q</code></td><td>문제</td><td>40자까지</td></tr>
+      <tr><td><code>answer</code></td><td>정답</td><td>12자까지</td></tr>
+      <tr><td><code>wrong</code></td><td>오답</td><td>12자까지</td></tr>
+      <tr><td><code>tip</code></td><td>틀렸을 때 보이는 한 줄. 없어도 돼요</td><td>40자까지</td></tr>
+      <tr><td><code>seconds</code></td><td>블록이 다가오는 시간(초). 없으면 4.5초</td><td>3~12</td></tr>
+    </table></div>
+    <p class="note">문제 사이에는 쉼표를 넣고, 마지막 문제 뒤에는 빼세요. 정답이 왼쪽에 나올지 오른쪽에 나올지는 게임이 섞어요.</p>
+  </section>
+
+  <h2>2. 게임에 올리기</h2>
+  <img src="assets/guide/upload.jpg" width="960" height="600" loading="lazy" alt="게임의 문제 바꾸기 창. 노란 문제 파일 고르기 버튼과 붙여넣기 칸이 있다">
+  <p>게임 화면 아래에서 <b>문제 바꾸기</b>를 누르고, 노란 <b>문제 파일 고르기</b>로 파일을 올리거나 아래 칸에 붙여넣으세요. 틀린 곳이 있으면 몇 번 문제인지 알려줘요.</p>
+  <p class="note">문제는 내 기기 안에서만 읽고, 서버로 보내지 않아요.</p>
+
+  <h2>3. 헤드셋에서 하기</h2>
+  <p>컴퓨터에서 문제를 넣은 뒤 <b>헤드셋으로 보낼 링크</b>를 누르면 문제가 통째로 든 링크가 복사돼요. 그 링크를 메타 퀘스트 브라우저에서 열고 고르세요.</p>
+  <ul>
+    <li><b>VR로 하기</b>: 게임 속 세상에서 해요.</li>
+    <li><b>내 방에서 하기</b>: 진짜 내 방에 문제가 나타나요.</li>
+  </ul>
+  <p class="note">팔을 휘두르니 주변을 비우고 하세요. 링크를 받은 사람은 문제와 답을 볼 수 있으니 개인정보는 넣지 마세요.</p>
+
+  <p><a class="play" href="./">게임 하러 가기</a></p>
+</main>
+<script>
+const c = document.getElementById('copy'), p = document.getElementById('prompt');
+c.onclick = async () => { try { await navigator.clipboard.writeText(p.value); c.textContent = '복사했어요'; } catch { p.focus(); p.select(); c.textContent = '선택했어요. 복사해 주세요'; } };
+</script>
+</body>
+</html>

@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>퀴즈슬래시</title>
+<meta name="description" content="둘 중 정답 하나를 베는 퀴즈 게임. 내 문제를 넣어 웹, VR, MR에서 할 수 있어요.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='7' fill='%238b4dff'/><path d='M7 25 25 7' stroke='%23ffd21f' stroke-width='6'/></svg>">
+<link rel="stylesheet" href="css/style.css">
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.module.js"}}</script>
+</head>
+<body>
+<canvas id="view" aria-label="퀴즈슬래시 게임 화면"></canvas>
+<p id="load">블록 쌓는 중</p>
+
+<div id="dock">
+  <div id="maps" role="group" aria-label="맵"></div>
+  <button id="open"><b id="packName">초등 산수</b><small><span id="packCount">끝없이</span> · 문제 바꾸기</small></button>
+  <button id="start" class="go">시작</button>
+  <button id="vr" hidden>VR로 하기</button>
+  <button id="mr" hidden>내 방에서 하기</button>
+  <p id="warn" role="alert"></p>
+</div>
+<div id="tools"><button id="sound">소리 끄기</button><button id="stop">그만하기</button></div>
+
+<dialog id="packs" aria-labelledby="packsT">
+  <button id="close" aria-label="닫기">×</button>
+  <h2 id="packsT">문제 바꾸기</h2>
+  <label class="file"><input id="file" type="file" accept=".json,.txt,application/json"><b>문제 파일 고르기</b><span>파일은 이 기기 안에서만 읽어요</span></label>
+  <label for="paste">또는 JSON 붙여넣기</label>
+  <textarea id="paste" rows="4" spellcheck="false" placeholder='{ "title": "우리 반 퀴즈", "questions": [ { "q": "3 × 4 = ?", "answer": "12", "wrong": "14" } ] }'></textarea>
+  <button id="usePaste">붙여넣은 문제 쓰기</button>
+  <p id="msg" role="status"></p>
+  <p class="help"><a href="guide.html">문제 파일 만드는 법</a></p>
+  <div class="row"><button id="useMath">초등 산수</button><button id="useOX">우주 O/X</button><button id="share" hidden>헤드셋으로 보낼 링크</button></div>
+</dialog>
+<script type="module" src="src/main.js"></script>
+</body>
+</html>

@@ -1,0 +1,8 @@
+.DS_Store
+node_modules/
+.env*
+.dev.vars
+.wrangler/
+artifacts/
+# 작업 메모는 공개하지 않는다
+/HANDOFF.md
