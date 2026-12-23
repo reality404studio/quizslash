@@ -17,8 +17,8 @@ export function createAudio() {
   const FX = {
     start: () => [523, 659, 784].forEach((f, i) => tone(f, .16, .07, 'triangle', 0, i * .08)),
     slice: () => { noise(.16, .32, 3800, 700); tone(210, .09, .1, 'square', 90); },
-    ok: n => [0, 4, 7].forEach((s, i) => tone(587 * 2 ** ((s + Math.min(n, 7)) / 12), .2, .07, 'triangle', 0, i * .055)),
-    no: () => { tone(220, .22, .07, 'triangle', 150); },
+    ok: n => [0, 4, 7].forEach((s, i) => tone(587 * 2 ** ((s + Math.min(n, 7)) / 12), .26, .11, 'triangle', 0, i * .055)),
+    no: () => { tone(196, .2, .11, 'square', 150); tone(147, .34, .11, 'square', 98, .17); },
     miss: () => tone(300, .2, .05, 'sine', 200),
     boost: () => [440, 554, 659, 880].forEach((f, i) => tone(f, .13, .06, 'square', 0, i * .07)),
     finish: () => [523, 659, 784, 1046, 1318].forEach((f, i) => tone(f, .4, .07, 'triangle', 0, i * .1))

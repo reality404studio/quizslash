@@ -18,9 +18,10 @@ button:active, .file:active { transform: translateY(4px); box-shadow: 0 1px 0 va
 #dock .go { font-size: 24px; padding: 8px 44px; }
 #open { text-align: left; line-height: 1.25; } #open b { display: block; max-width: 12em; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } #open small { font-size: 13px; }
 #maps { flex-basis: 100%; display: flex; justify-content: center; gap: 10px; } #maps button { background: var(--c); } #maps [aria-pressed=true] { outline: 4px solid #fff; }
+#speeds { flex-basis: 100%; display: flex; justify-content: center; } #speeds button { border-radius: 0; margin-left: -3px; font-size: 15px; padding: 8px 16px; min-height: 46px; } #speeds button:first-child { border-radius: 14px 0 0 14px; margin: 0; } #speeds button:last-child { border-radius: 0 14px 14px 0; } #speeds [aria-pressed=true] { background: var(--sun); }
 #warn { flex-basis: 100%; text-align: center; } #warn:not(:empty) { background: var(--paper); border-radius: 10px; padding: 6px; }
 #tools { position: fixed; top: max(14px, env(safe-area-inset-top)); right: 14px; display: flex; gap: 8px; } #tools button { min-height: 44px; font-size: 14px; padding: 6px 12px; box-shadow: 0 3px 0 var(--ink); }
-#stop { display: none; } .playing #stop { display: block; } .playing #dock { display: none; }
+#stop { display: none; } #tools #stop { background: #ffdde1; color: #a3122a; font-size: 16px; } .playing #stop { display: block; } .playing #dock { display: none; }
 
 dialog { margin: auto; width: min(520px, calc(100vw - 24px)); max-height: calc(100dvh - 24px); overflow: auto; border: 4px solid var(--ink); border-radius: 22px; padding: 24px; background: var(--paper); color: inherit; }
 dialog::backdrop { background: rgb(28 35 64 / .45); }

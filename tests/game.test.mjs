@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { readFile, readdir } from 'node:fs/promises';
 import { readPack, checkPack, packToHash, hashToPack, toRound } from '../src/pack.js';
 import { makeArithmetic } from '../src/arith.js';
-import { createGame, sweptHit } from '../src/rules.js';
+import { createGame, sweptHit, SPEEDS } from '../src/rules.js';
 
 const rng = (s = 7) => () => ((s = (Math.imul(s, 1664525) + 1013904223) >>> 0) / 4294967296);
 const items = n => Array.from({ length: n }, (_, i) => ({ q: `문제 ${i}`, answer: `맞${i}`, wrong: `틀${i}` }));
@@ -60,6 +60,17 @@ test('연속 정답 점수 100,120…200에서 멈춘다. 오답은 콤보만 �
 test('2분에 끝나고 마지막 30초는 1.3배', () => {
   const r = run(); toRoundStart(r); go(r.g, 121);
   assert.equal(r.g.state, 'finished'); assert.equal(r.of('boost').length, 1); assert.equal(r.g.presented, r.g.correct + r.g.missed);
+});
+test('속도 3단계: 블록도 문제 간격도 빨라지고 2분은 그대로', () => {
+  const count = x => { const r = run({ params: { speed: x } }); toRoundStart(r); const a = r.g.approach(); assert.ok(r.g.cadence() >= a + .5 - 1e-9); go(r.g, 119); assert.equal(r.g.state, 'playing'); go(r.g, 2); assert.equal(r.g.state, 'finished'); return [a, r.g.presented]; };
+  const [a, b, c] = SPEEDS.map(s => count(s.x)); assert.ok(a[0] > b[0] && b[0] > c[0] && c[0] >= 2); assert.ok(a[1] < b[1] && b[1] < c[1]);
+});
+test('진행 막대는 1에서 0으로 줄기만 한다', () => {
+  for (const pack of [null, { questions: items(5) }]) for (const s of SPEEDS) {
+    const r = run({ pack, params: { speed: s.x } }); assert.equal(r.g.left(), 1); toRoundStart(r); let last = 1;
+    while (r.g.state === 'playing') { const v = r.g.left(); assert.ok(v <= last + 1e-6 && v >= 0, `${last} → ${v}`); last = v; r.g.update(.02); }
+    assert.ok(last < .06, `끝나기 직전 ${last}`); assert.equal(r.g.left(), 0);
+  }
 });
 test('내 문제는 한 번씩만 나오고, 다 나오면 끝난다', () => {
   for (const n of [1, 10, 200]) {

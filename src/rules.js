@@ -2,7 +2,10 @@
 import { toRound, shuffled } from './pack.js';
 import { makeArithmetic } from './arith.js';
 
+/** 속도 단계. x: 다가오는 빠르기와 문제 간격에 함께 곱한다 */
+export const SPEEDS = [{ id: 'normal', name: '기본', x: 1 }, { id: 'fast', name: '약간 빠르게', x: 1.35 }, { id: 'turbo', name: '매우 빠르게', x: 1.8 }];
 export const DEFAULTS = {
+  speed: 1,
   laneSeparation: 1.5, answerWidth: .64, spawnDistance: 6, approachSeconds: 4.5, questionInterval: 6, answerHeight: -.25,
   hitPadding: .1, minSwingSpeed: .3, maxSwingSpeed: 18, dualHitMs: 65, roundSeconds: 120,
   basePoints: 100, comboStep: 20, comboCap: 100, boostSeconds: 30, boostMultiplier: 1.3
@@ -33,12 +36,12 @@ export function sweptHit(prev, cur, oldCenter, center, half) {
 export function createGame({ pack = null, params = {}, random = Math.random, on = () => {} } = {}) {
   const p = { ...DEFAULTS, ...(pack?.seconds && { approachSeconds: pack.seconds }), ...params };
   const step = Math.max(p.questionInterval, p.approachSeconds + .65);
-  const round = pack ? Math.min(p.roundSeconds, pack.questions.length * step) : p.roundSeconds;
+  const round = pack ? Math.min(p.roundSeconds, pack.questions.length * step / p.speed) : p.roundSeconds;
   const boostAt = Math.min(p.boostSeconds, round / 4);
   const g = { state: 'ready', eye: 1.6, round };
   let queue = [], before = new Map(), hits = null;
 
-  const zero = () => Object.assign(g, { score: 0, presented: 0, correct: 0, missed: 0, combo: 0, maxCombo: 0, bonus: 0, tempo: 1, elapsed: 0, cycle: 0, question: null, resolved: false });
+  const zero = () => Object.assign(g, { score: 0, presented: 0, correct: 0, missed: 0, combo: 0, maxCombo: 0, bonus: 0, tempo: p.speed, elapsed: 0, cycle: 0, question: null, resolved: false });
   const approach = () => p.approachSeconds / g.tempo;
   const cadence = () => Math.max(step / g.tempo, approach() + .5);
   const center = (i, t = g.cycle) => [(i ? 1 : -1) * p.laneSeparation / 2, g.eye + p.answerHeight, -p.spawnDistance + (p.spawnDistance + .25) * Math.min(1, t / approach())];
@@ -46,7 +49,7 @@ export function createGame({ pack = null, params = {}, random = Math.random, on 
 
   function next() {
     const boost = !g.practice && round - g.elapsed <= boostAt + 1e-8;
-    if (boost && g.tempo === 1) { g.tempo = p.boostMultiplier; on('boost', { tempo: g.tempo }); }
+    if (boost && g.tempo === p.speed) { g.tempo = p.speed * p.boostMultiplier; on('boost', { tempo: g.tempo }); }
     const item = g.practice ? PRACTICE[g.practice - 1] : pack ? queue.pop() : makeArithmetic(random);
     if (!g.practice) g.presented++;
     g.question = toRound(item, random); g.resolved = false; hits = null; before.clear();
@@ -74,7 +77,12 @@ export function createGame({ pack = null, params = {}, random = Math.random, on 
 
   return Object.assign(g, {
     params: p, center, approach, cadence,
-    remaining: () => Math.max(0, Math.ceil(round - g.elapsed)),
+    /** 남은 양 1→0. 시간과 남은 문제 가운데 먼저 끝나는 쪽 */
+    left() {
+      if (g.state === 'finished') return 0; if (g.state !== 'playing' || g.practice) return 1;
+      const byTime = g.elapsed / p.roundSeconds, byCount = pack ? (g.presented - 1 + Math.min(1, g.cycle / cadence())) / pack.questions.length : 0;
+      return Math.max(0, 1 - Math.max(byTime, byCount));
+    },
     start() { if (g.state === 'playing') return; zero(); if (pack) queue = shuffled(pack.questions, random); g.state = 'playing'; g.practice = 1; on('start', {}); next(); },
     reset() { zero(); g.practice = 0; g.state = 'ready'; hits = null; before.clear(); },
     /** 웹: 마우스·터치·키보드로 하나를 고른다 */

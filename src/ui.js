@@ -1,9 +1,9 @@
 // 화면 아래 조작판과 문제 넣기 창
 import { readPack, packToHash, hashToPack } from './pack.js';
-const $ = id => document.getElementById(id), KEY = 'quizslash.pack', MAPKEY = 'quizslash.map';
+const $ = id => document.getElementById(id), KEY = 'quizslash.pack', MAPKEY = 'quizslash.map', SPKEY = 'quizslash.speed';
 const store = { get(k) { try { return localStorage.getItem(k); } catch { return null; } }, set(k, v) { try { v === null ? localStorage.removeItem(k) : localStorage.setItem(k, v); } catch { /* 저장이 막혀 있어도 게임은 된다 */ } } };
 
-export function createUI({ maps, start, mute, stop, setPack, setMap, enter }) {
+export function createUI({ maps, speeds, setSpeed, start, mute, stop, setPack, setMap, enter }) {
   const dlg = $('packs'), msg = $('msg'); let pack = null;
   const tell = (text, bad) => { msg.textContent = text; msg.className = bad ? 'bad' : 'good'; };
   function use(p, keep = true) {
@@ -28,6 +28,7 @@ export function createUI({ maps, start, mute, stop, setPack, setMap, enter }) {
   const pick = $('maps'); if (maps.length < 2) pick.hidden = true;
   for (const m of maps) { const b = document.createElement('button'); b.textContent = m.name; b.style.setProperty('--c', m.color); b.dataset.id = m.id; b.onclick = () => { setMap(m.id); store.set(MAPKEY, m.id); mark(m.id); }; pick.append(b); }
   const mark = id => pick.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', b.dataset.id === id));
+  for (const s of speeds) { const b = document.createElement('button'); b.textContent = s.name; b.dataset.id = s.id; b.onclick = () => setSpeed(s.id); $('speeds').append(b); }
   for (const [id, kind, xr] of [['vr', 'vr', 'immersive-vr'], ['mr', 'mr', 'immersive-ar']]) {
     navigator.xr?.isSessionSupported(xr).then(ok => { $(id).hidden = !ok; }).catch(() => { });
     $(id).onclick = async () => { $('warn').textContent = ''; try { await enter(kind); } catch { $('warn').textContent = '헤드셋 화면을 열지 못했어요. 한 번 더 눌러 주세요.'; } };
@@ -35,7 +36,8 @@ export function createUI({ maps, start, mute, stop, setPack, setMap, enter }) {
   async function fromLink() { const m = location.hash.match(/^#q=(.+)/); if (!m) return false; const { pack: p, errors } = await hashToPack(m[1]); if (p) use(p); else { dlg.showModal(); tell(errors[0], true); } return !!p; }
   addEventListener('hashchange', fromLink);
   return {
-    initial() { const map = store.get(MAPKEY) || maps[0].id; mark(map); return { map }; },
+    initial() { const map = store.get(MAPKEY) || maps[0].id; mark(map); return { map, speed: store.get(SPKEY) }; },
+    speed(id) { store.set(SPKEY, id); $('speeds').querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', b.dataset.id === id)); },
     async boot() { if (!await fromLink()) { const s = store.get(KEY), r = s && readPack(s); if (r?.pack) use(r.pack, false); } document.body.classList.add('ready'); },
     playing(on) { document.body.classList.toggle('playing', on); }, finish() { $('start').textContent = '다시 하기'; }, busy: () => dlg.open
   };

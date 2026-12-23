@@ -16,7 +16,12 @@ export function createBlocks(parent, width) {
   });
   // 잘린 반쪽: 같은 블록을 두 번 그리고 자르는 면으로 반씩 가린다
   const plain = m => { const c = new THREE.MeshPhongMaterial({ color: m.color, shininess: m.shininess, specular: m.specular }); return finish(c); };
-  const cuts = [], bits = [], bitGeo = new THREE.BoxGeometry(.07, .07, .07), bitMats = ['#ffd21f', '#ffffff', '#ff5fb0', '#46d160', ...COLORS].map(c => new THREE.MeshLambertMaterial({ color: c }));
+  // 조각은 많아도 그리기 한 번으로 끝낸다
+  const cuts = [], bits = [], MAX = 150, bitCol = ['#ffd21f', '#ffffff', '#ff5fb0', '#46d160', ...COLORS].map(c => new THREE.Color(c)), mesh = new THREE.InstancedMesh(new THREE.BoxGeometry(.08, .08, .08), new THREE.MeshLambertMaterial(), MAX), D = new THREE.Object3D();
+  mesh.setColorAt(0, bitCol[0]); mesh.count = 0; mesh.frustumCulled = false; parent.add(mesh);
+  // 맞은 자리에서 퍼지는 고리
+  const rings = [0, 1].map(() => { const m = new THREE.Mesh(new THREE.RingGeometry(.86, 1, 48), new THREE.MeshBasicMaterial({ transparent: true, depthWrite: false, side: THREE.DoubleSide })); m.visible = false; m.renderOrder = 6; parent.add(m); return { m, t: 9 }; });
+  function wave(center, color) { rings.forEach((r, k) => { r.t = -k * .11; r.m.position.set(center[0], center[1], center[2] + .1); r.m.material.color.set(color); }); }
   function slice(i, center, move) {
     const a = answers[i], tilt = Math.max(-1.1, Math.min(1.1, move ? Math.atan2(move[1], Math.abs(move[0]) < .001 ? .001 : move[0]) : .5)) || .5;
     a.g.visible = false; const n = new THREE.Vector3(-Math.sin(tilt), Math.cos(tilt), 0);
@@ -29,18 +34,22 @@ export function createBlocks(parent, width) {
     burst(center, 8, 4 + i);
   }
   function burst(center, count, color = -1) {
-    for (let k = 0; k < count && bits.length < 90; k++) { const m = new THREE.Mesh(bitGeo, bitMats[color < 0 ? k % 4 : k % 2 ? color : 1]); m.position.set(...center); parent.add(m); bits.push({ m, v: new THREE.Vector3((Math.random() - .5) * 4, 1 + Math.random() * 2.6, (Math.random() - .6) * 2.4), r: Math.random() * 9, t: 0 }); }
+    const big = count > 20 ? 1.45 : 1;
+    for (let k = 0; k < count && bits.length < MAX; k++) bits.push({ c: bitCol[color < 0 ? k % 4 : k % 2 ? color : 1], p: new THREE.Vector3(...center), v: new THREE.Vector3((Math.random() - .5) * 4 * big, (1 + Math.random() * 2.6) * big, (Math.random() - .6) * 2.4), r: Math.random() * 9, s: big, t: 0 });
   }
   const tmp = new THREE.Vector3();
   return {
-    answers, slice, burst, studs(on) { answers.forEach(a => a.g.children.forEach(o => { if (o.geometry === stud) o.visible = on; })); },
+    answers, slice, burst, wave, studs(on) { answers.forEach(a => a.g.children.forEach(o => { if (o.geometry === stud) o.visible = on; })); },
     update(dt, clipSpace) {
       for (let k = cuts.length - 1; k >= 0; k--) {
         const c = cuts[k]; c.t += dt; c.v.y -= 5 * dt; c.g.position.addScaledVector(c.v, dt); c.g.rotation.z += c.s * dt * 1.6; c.g.rotation.x += dt * 1.4; c.g.updateMatrixWorld();
         tmp.copy(c.n).multiplyScalar(c.s); c.plane.setFromNormalAndCoplanarPoint(tmp, new THREE.Vector3()).applyMatrix4(c.g.matrixWorld);
         if (c.t > .85) { c.g.removeFromParent(); c.mats.forEach(m => m.dispose()); if (c.s > 0) c.map.dispose(); cuts.splice(k, 1); }
       }
-      for (let k = bits.length - 1; k >= 0; k--) { const b = bits[k]; b.t += dt; b.v.y -= 7 * dt; b.m.position.addScaledVector(b.v, dt); b.m.rotation.set(b.t * b.r, b.t * 5, 0); b.m.scale.setScalar(Math.max(.01, 1 - b.t)); if (b.t > 1) { b.m.removeFromParent(); bits.splice(k, 1); } }
+      for (let k = bits.length - 1; k >= 0; k--) { const b = bits[k]; b.t += dt; b.v.y -= 7 * dt; b.p.addScaledVector(b.v, dt); if (b.t > 1) bits.splice(k, 1); }
+      bits.forEach((b, k) => { D.position.copy(b.p); D.rotation.set(b.t * b.r, b.t * 5, 0); D.scale.setScalar(Math.max(.01, 1 - b.t) * b.s); D.updateMatrix(); mesh.setMatrixAt(k, D.matrix); mesh.setColorAt(k, b.c); });
+      mesh.count = bits.length; mesh.visible = bits.length > 0; if (bits.length) mesh.instanceMatrix.needsUpdate = mesh.instanceColor.needsUpdate = true;
+      for (const r of rings) { r.t += dt; const k = r.t / .6; r.m.visible = k > 0 && k < 1; if (r.m.visible) { r.m.scale.setScalar(.25 + (1 - (1 - k) ** 3) * 1.5); r.m.material.opacity = (1 - k) * .9; } }
     }
   };
 }
